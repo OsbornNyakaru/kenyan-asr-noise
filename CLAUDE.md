@@ -19,6 +19,11 @@ machine noise rises from 20 dB to 0 dB SNR, compared with Kiswahili and English?
 - `autoresearch/remote.py`: runs one spec language by language and noise level by noise level, resumable.
 - `notebooks/molab_runner.py`: the molab notebook (synced from this public repo). It runs queued specs.
 - `notebooks/analysis.py`: day-1 MMS coverage check, then the curves.
+- `autoresearch/train_adapter.py` + `experiments/train/TRN-NNN.json` + `notebooks/molab_train.py`: fine-tune the MMS
+  Kikuyu adapter on ANV train (`MCAA1-MSU/anv_data_ke`, gated) into the private model repo
+  `nyakaruosborn/kenyan-asr-noise-adapters`. Test speakers, test sentences and the test noise are excluded and the
+  exclusion is checked; checkpoints are chosen on held-out training speakers. An EXP spec then uses it through
+  `systems.kik.adapter = "<repo>:<TRN>"`. TRN-001 (with noise) and TRN-002 (clean control) go together.
 - `scripts/exp.py`: `new`, `submit`, `pull`, `status`, `report`. `scripts/build_data.py`: clips + noise -> private HF.
 
 ## The loop

@@ -1,0 +1,17 @@
+{
+  "trn": "TRN-001",
+  "status": "Decided by Osborn on 2026-12-06: run TRN-001 and TRN-002 as a pair, 20 h of ANV scripted train, MUSAN noise minus the test file at 0 to 20 dB on 80% of clips (TRN-001 only). Training never sees test clips; the evaluation hypothesis is fixed by Osborn before EXP-008/EXP-009 run.",
+  "description": "Noise-aware fine-tune: continue training the released MMS-1B-all Kikuyu adapter on ANV Kenya Kikuyu scripted TRAIN (MCAA1-MSU/anv_data_ke), every test speaker and test sentence removed, with MUSAN noise mixed in (80% of clips, 0 to 20 dB, uniform). The MUSAN file(s) that contain the test noise machine.wav are removed by cross-correlation. Checkpoint chosen on held-out training speakers (clean + 5 dB training noise).",
+  "pair": "TRN-002 is the same run without noise; only the comparison of the two isolates what noise-aware training adds.",
+  "config": {
+    "hours": 20.0,
+    "noise": {
+      "kind": "musan",
+      "p_clean": 0.2,
+      "snr_db": [
+        0,
+        20
+      ]
+    }
+  }
+}

@@ -71,6 +71,21 @@ def cap_tokens(seconds: float, rate: float, margin: int = 4) -> int:
     return int(np.ceil(rate * seconds)) + margin
 
 
+def load_adapter(model, ref: str, lang: str) -> None:
+    """Replace the released MMS adapter with a fine-tuned one (autoresearch/train_adapter.py, EXP-008 onwards).
+    ref = "<HF model repo>:<TRN id>", e.g. "nyakaruosborn/kenyan-asr-noise-adapters:TRN-001". Every adapter weight
+    must be replaced and nothing else touched, or the run stops."""
+    from huggingface_hub import hf_hub_download
+    from safetensors.torch import load_file
+
+    repo, _, trn = ref.partition(":")
+    sd = load_file(hf_hub_download(repo, f"{trn}/adapter.{lang}.safetensors", repo_type="model"))
+    expected = set(model._get_adapters())
+    if set(sd) != expected:
+        raise RuntimeError(f"{ref}: adapter keys differ from the model's ({len(set(sd) ^ expected)} mismatched)")
+    model.load_state_dict(sd, strict=False)
+
+
 def load_system(sys_cfg: dict, device: str):
     """A callable: list of 16 kHz float32 arrays -> list of transcripts."""
     fam = sys_cfg["family"]
@@ -82,7 +97,10 @@ def load_system(sys_cfg: dict, device: str):
 
         proc = AutoProcessor.from_pretrained(sys_cfg["model"], target_lang=sys_cfg["lang"])
         model = Wav2Vec2ForCTC.from_pretrained(sys_cfg["model"], target_lang=sys_cfg["lang"],
-                                               ignore_mismatched_sizes=True).to(device).eval()
+                                               ignore_mismatched_sizes=True)
+        if sys_cfg.get("adapter"):
+            load_adapter(model, sys_cfg["adapter"], sys_cfg["lang"])
+        model = model.to(device).eval()
 
         def run(batch):
             inp = proc(batch, sampling_rate=P.SR, return_tensors="pt", padding=True).to(device)

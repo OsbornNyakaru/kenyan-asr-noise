@@ -1,0 +1,15 @@
+{
+  "trn": "TRN-002",
+  "status": "Decided by Osborn on 2026-12-06: run TRN-001 and TRN-002 as a pair, 20 h of ANV scripted train, MUSAN noise minus the test file at 0 to 20 dB on 80% of clips (TRN-001 only). Training never sees test clips; the evaluation hypothesis is fixed by Osborn before EXP-008/EXP-009 run.",
+  "description": "Clean control for TRN-001: identical data, steps, seed and checkpoint rule, no added noise in training. Validation still includes 5 dB MUSAN training noise (not the test noise), so both runs pick checkpoints by the same rule.",
+  "pair": "TRN-001",
+  "config": {
+    "hours": 20.0,
+    "noise": {
+      "kind": "none"
+    },
+    "val_noise": {
+      "kind": "musan"
+    }
+  }
+}

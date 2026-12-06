@@ -22,3 +22,7 @@ runner_work/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local training smoke runs
+experiments/train/local/
+train_work/
